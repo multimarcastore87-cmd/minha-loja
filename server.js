@@ -2,7 +2,7 @@ const express = require("express");
 const app = express();
 
 app.use(express.json());
-
+app.use(express.static("public"));
 // Página inicial
 app.get("/", (req, res) => {
   res.send("Minha Loja Online 🚀");
