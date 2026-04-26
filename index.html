@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Minha Loja</title>
+</head>
+
+<body style="font-family: Arial; text-align:center;">
+
+<h1>🛒 Minha Loja</h1>
+
+<div id="lista"></div>
+
+<hr>
+
+<h2>🛍 Carrinho</h2>
+<div id="carrinho"></div>
+<h3 id="total"></h3>
+
+<script>
+let carrinho = [];
+
+async function carregar() {
+  const res = await fetch("/produtos");
+  const produtos = await res.json();
+
+  const lista = document.getElementById("lista");
+
+  produtos.forEach(p => {
+    lista.innerHTML += `
+      <div style="border:1px solid #ccc; margin:10px; padding:10px;">
+        <h3>${p.nome}</h3>
+        <p>R$ ${p.preco}</p>
+        <button onclick="adicionar(${p.id})">
+          🛒 Adicionar
+        </button>
+      </div>
+    `;
+  });
+}
+
+// ➕ adicionar no carrinho
+function adicionar(id) {
+  const produto = buscarProduto(id);
+
+  const item = carrinho.find(p => p.id === id);
+
+  if (item) {
+    item.qtd++;
+  } else {
+    carrinho.push({ ...produto, qtd: 1 });
+  }
+
+  atualizarCarrinho();
+}
+
+// 🔍 buscar produto
+let todosProdutos = [];
+
+async function init() {
+  const res = await fetch("/produtos");
+  todosProdutos = await res.json();
+
+  carregarLista();
+}
+
+function buscarProduto(id) {
+  return todosProdutos.find(p => p.id === id);
+}
+
+// 📦 renderizar loja
+function carregarLista() {
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  todosProdutos.forEach(p => {
+    lista.innerHTML += `
+      <div style="border:1px solid #ccc; margin:10px; padding:10px;">
+        <h3>${p.nome}</h3>
+        <p>R$ ${p.preco}</p>
+        <button onclick="adicionar(${p.id})">
+          🛒 Adicionar
+        </button>
+      </div>
+    `;
+  });
+}
+
+// 🛒 atualizar carrinho
+function atualizarCarrinho() {
+  const box = document.getElementById("carrinho");
+
+  let total = 0;
+  let html = "";
+
+  carrinho.forEach((item, index) => {
+    total += item.preco * item.qtd;
+
+    html += `
+      <p>
+        ${item.nome} |
+        Qtd: ${item.qtd} |
+        R$ ${item.preco * item.qtd}
+        <button onclick="remover(${index})">❌</button>
+      </p>
+    `;
+  });
+
+  box.innerHTML = html;
+  document.getElementById("total").innerText = "Total: R$ " + total;
+}
+
+// ❌ remover item
+function remover(index) {
+  carrinho.splice(index, 1);
+  atualizarCarrinho();
+}
+
+init();
+</script>
+        <button onclick="adicionar('${p.nome}', ${p.preco})">
+          Comprar
+        </button>
+      </div>
+    `;
+  });
+}
+
+// 👉 adiciona no carrinho
+function adicionar(nome, preco) {
+  carrinho.push({ nome, preco });
+  atualizarCarrinho();
+}
+
+// 👉 atualiza carrinho na tela
+function atualizarCarrinho() {
+  let total = 0;
+  let html = "";
+
+  carrinho.forEach(item => {
+    total += item.preco;
+    html += `<p>${item.nome} - R$ ${item.preco}</p>`;
+  });
+
+  document.getElementById("carrinho").innerHTML = html;
+  document.getElementById("total").innerText = "Total: R$ " + total;
+}
+
+carregar();
+</script>
+
+</body>
+</html>

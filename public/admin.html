@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Painel Admin</title>
+</head>
+
+<body style="font-family: Arial; text-align:center;">
+
+<h1>🧠 Painel Admin</h1>
+
+<input id="nome" placeholder="Nome do produto"><br><br>
+<input id="preco" placeholder="Preço"><br><br>
+
+<button onclick="adicionarProduto()">Adicionar Produto</button>
+
+<hr>
+
+<h2>📦 Produtos</h2>
+<div id="lista"></div>
+
+<script>
+async function carregar() {
+  const res = await fetch("/produtos");
+  const produtos = await res.json();
+
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  produtos.forEach(p => {
+    lista.innerHTML += `
+      <p>${p.nome} - R$ ${p.preco}</p>
+    `;
+  });
+}
+
+async function adicionarProduto() {
+  const nome = document.getElementById("nome").value;
+  const preco = Number(document.getElementById("preco").value);
+
+  await fetch("/produtos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome, preco })
+  });
+
+  carregar();
+}
+
+carregar();
+</script>
+
+</body>
+</html>

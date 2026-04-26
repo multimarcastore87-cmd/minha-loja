@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>📊 Dashboard</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#111;
+  color:white;
+  padding:20px;
+}
+
+.card{
+  background:#1e1e1e;
+  padding:20px;
+  margin:10px;
+  border-radius:10px;
+}
+
+.grid{
+  display:flex;
+  gap:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📊 Painel Administrativo</h1>
+
+<div class="grid">
+
+<div class="card">
+<h2 id="totalProdutos">0</h2>
+<p>Produtos</p>
+</div>
+
+<div class="card">
+<h2 id="totalVendas">0</h2>
+<p>Vendas</p>
+</div>
+
+<div class="card">
+<h2 id="faturamento">R$ 0</h2>
+<p>Faturamento</p>
+</div>
+
+</div>
+
+<hr>
+
+<h2>📦 Produtos Cadastrados</h2>
+<div id="listaProdutos"></div>
+
+<script>
+
+async function carregarDashboard(){
+
+const res = await fetch("/produtos");
+const produtos = await res.json();
+
+document.getElementById("totalProdutos").innerText =
+produtos.length;
+
+// 🔥 SIMULAÇÃO DE VENDAS
+let vendas = Math.floor(Math.random()*20);
+let faturamento = vendas * 1200;
+
+document.getElementById("totalVendas").innerText = vendas;
+document.getElementById("faturamento").innerText =
+"R$ " + faturamento;
+
+const lista = document.getElementById("listaProdutos");
+
+produtos.forEach(p=>{
+lista.innerHTML += `
+<div class="card">
+${p.nome} - R$ ${p.preco}
+</div>
+`;
+});
+
+}
+
+carregarDashboard();
+
+</script>
+
+</body>
+</html>
